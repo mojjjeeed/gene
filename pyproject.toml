@@ -1,0 +1,56 @@
+[project]
+name = "a9"
+version = "0.0.0"
+description = "A9 workspace root (virtual). Legacy Streamlit code in the repo root is not part of this project."
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["services/agents", "services/workers", "packages/contracts"]
+
+[tool.uv.sources]
+a9-contracts = { workspace = true }
+a9-agents = { workspace = true }
+a9-workers = { workspace = true }
+
+[dependency-groups]
+dev = [
+  "datamodel-code-generator[black,isort]>=0.28",
+  "mypy>=1.13",
+  "pytest>=8",
+  "pytest-asyncio>=0.24",
+  "types-defusedxml>=0.7",
+  "ruff>=0.8",
+]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["packages/contracts/python/a9_contracts", "packages/contracts/tests/fixtures"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "TID251"]
+# Line length is the formatter's job; inline SQL strings are allowed to run long.
+ignore = ["E501"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["services", "packages/contracts/tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[[tool.mypy.overrides]]
+# PyMuPDF ships no type information.
+module = ["test_pdfparse"]
+disallow_untyped_calls = false
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"qdrant_client".msg = "Only services/agents/src/a9_agents/index/conversation_index.py may import the vector store client (ConversationIndex is the only query path)."
+
+[tool.ruff.lint.per-file-ignores]
+"services/agents/src/a9_agents/index/conversation_index.py" = ["TID251"]
